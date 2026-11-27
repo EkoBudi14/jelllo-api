@@ -1,6 +1,6 @@
-import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { supabase } from "../lib/supabase.js";
+import { issueTokens } from "../lib/auth.js";
 import { readForm, reply, serverError } from "../lib/http.js";
 
 // POST /bcompose/signin.php
@@ -27,18 +27,13 @@ export async function POST(request) {
   if (!valid) return reply(201, "User tidak terdaftar");
 
   // Token baru tiap login. Token lama langsung gak berlaku.
-  const token = randomBytes(32).toString("hex");
-  const { error: updateError } = await supabase
-    .from("users")
-    .update({ token })
-    .eq("id", user.id);
-
-  if (updateError) return serverError(updateError);
+  const { tokens, error: issueError } = await issueTokens(user.id);
+  if (issueError) return serverError(issueError);
 
   return reply(200, "Signin Success", {
     name: user.name,
     address: user.address,
-    token,
     profil: user.profil,
+    ...tokens, // token, refresh_token, expires_in
   });
 }

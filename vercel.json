@@ -12,6 +12,10 @@
       "destination": "/api/signup"
     },
     {
+      "source": "/bcompose/refresh.php",
+      "destination": "/api/refresh"
+    },
+    {
       "source": "/bcompose/home.php",
       "destination": "/api/home"
     },
