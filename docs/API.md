@@ -8,7 +8,7 @@ Semua response bentuknya sama:
 { "code": 200, "message": "...", "data": ... }
 ```
 
-Semua endpoint selain `signin` dan `signup` butuh header:
+Semua endpoint selain `signin`, `signup`, dan `refresh` butuh header:
 
 ```
 Authorization: Bearer <token dari signin>
@@ -19,6 +19,32 @@ Body pakai **form-data** atau **x-www-form-urlencoded** (sama kayak signin). Har
 ## Setup sekali
 
 Jalankan `supabase/003_shop.sql` di Supabase → SQL Editor. Isinya tabel baru, 16 produk contoh, 5 kategori, 3 voucher.
+
+Lalu jalankan `supabase/004_refresh_token.sql`. Isinya kolom buat umur token dan refresh token.
+
+## Token
+
+### `POST /bcompose/signin.php`
+
+Selain `name`, `address`, `profil`, `token`, sekarang `data` juga ada:
+
+| Field | Isi |
+|---|---|
+| `refresh_token` | Buat minta token baru. Umur 30 hari. |
+| `expires_in` | Umur `token` dalam detik (3600). |
+
+### `POST /bcompose/refresh.php`
+
+Body: `refresh_token`. Gak perlu header `Authorization`.
+
+```json
+{ "code": 200, "message": "Refresh Success",
+  "data": { "token": "...", "refresh_token": "...", "expires_in": 3600 } }
+```
+
+- Refresh token cuma bisa dipakai **sekali**. Simpan yang baru.
+- `401` = refresh token salah, sudah dipakai, atau kedaluwarsa. Suruh user login ulang.
+- Login ulang bikin token dan refresh token lama mati.
 
 ## Flow belanja
 
